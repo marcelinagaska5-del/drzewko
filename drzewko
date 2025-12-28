@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>Drzewo Genealogiczne</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, Arial;
+  background: #f2f2f2;
+}
+
+/* WYSZUKIWARKA */
+#top {
+  padding: 10px;
+  background: white;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+#search {
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+}
+
+/* OBSZAR DRZEWA */
+#treeContainer {
+  overflow: auto;
+  touch-action: pan-x pan-y pinch-zoom;
+  background: #fff;
+  padding: 20px;
+}
+
+/* DRZEWO */
+.tree ul {
+  padding-top: 20px;
+  position: relative;
+}
+
+.tree li {
+  list-style: none;
+  text-align: center;
+  padding: 20px 5px 0;
+  position: relative;
+}
+
+/* LINIE */
+.tree li::before, .tree li::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 20px;
+  border-top: 2px solid #ccc;
+}
+
+.tree li::before { right: 50%; }
+.tree li::after {
+  left: 50%;
+  border-left: 2px solid #ccc;
+}
+
+.tree li:only-child::before,
+.tree li:only-child::after {
+  display: none;
+}
+
+/* OSOBA */
+.person {
+  display: inline-block;
+  padding: 14px;
+  background: #f9f9f9;
+  border-radius: 12px;
+  border: 2px solid #007aff;
+  min-width: 140px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.person:active {
+  background: #dbeeff;
+}
+
+/* PROFIL */
+#profile {
+  padding: 15px;
+  background: white;
+  border-top: 2px solid #ccc;
+}
+
+#profile img {
+  max-width: 100%;
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="top">
+  <input id="search" placeholder="🔍 Szukaj osoby..." onkeyup="searchPerson()">
+</div>
+
+<div id="treeContainer">
+  <div class="tree" id="tree"></div>
+</div>
+
+<div id="profile">
+  <h3>Kliknij osobę w drzewie</h3>
+</div>
+
+<script>
+// ================== DANE ==================
+const people = {
+  jan: {
+    name: "Jan Kowalski",
+    age: 90,
+    job: "Rolnik",
+    hobbies: "Ogród",
+    img: "img/jan.jpg",
+    children: ["anna", "adam"]
+  },
+  anna: {
+    name: "Anna Kowalska",
+    age: 65,
+    job: "Nauczycielka",
+    hobbies: "Czytanie",
+    img: "img/anna.jpg",
+    children: ["piotr", "kasia"]
+  },
+  adam: {
+    name: "Adam Kowalski",
+    age: 63,
+    job: "Mechanik",
+    hobbies: "Motoryzacja",
+    img: "img/adam.jpg",
+    children: []
+  },
+  piotr: {
+    name: "Piotr Kowalski",
+    age: 35,
+    job: "Programista",
+    hobbies: "Gry",
+    img: "img/piotr.jpg",
+    children: []
+  },
+  kasia: {
+    name: "Katarzyna Kowalska",
+    age: 33,
+    job: "Fotograf",
+    hobbies: "Zdjęcia",
+    img: "img/kasia.jpg",
+    children: []
+  }
+};
+
+// ================== PROFIL ==================
+function showPerson(id) {
+  const p = people[id];
+  document.getElementById("profile").innerHTML = `
+    <h3>${p.name}</h3>
+    <img src="${p.img}">
+    <p><b>Wiek:</b> ${p.age}</p>
+    <p><b>Zawód:</b> ${p.job}</p>
+    <p><b>Zainteresowania:</b> ${p.hobbies}</p>
+  `;
+}
+
+// ================== DRZEWO ==================
+function buildTree(id) {
+  let html = `<li>
+    <div class="person" onclick="showPerson('${id}')">${people[id].name}</div>`;
+
+  if (people[id].children.length) {
+    html += "<ul>";
+    people[id].children.forEach(c => html += buildTree(c));
+    html += "</ul>";
+  }
+
+  html += "</li>";
+  return html;
+}
+
+document.getElementById("tree").innerHTML =
+  `<ul>${buildTree("jan")}</ul>`;
+
+// ================== WYSZUKIWANIE ==================
+function searchPerson() {
+  const q = document.getElementById("search").value.toLowerCase();
+  document.querySelectorAll(".person").forEach(p => {
+    p.style.borderColor =
+      p.innerText.toLowerCase().includes(q) ? "red" : "#007aff";
+  });
+}
+</script>
+
+</body>
+</html>
